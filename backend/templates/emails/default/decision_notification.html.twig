@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Submission Decision</title>
+</head>
+<body>
+    <h1>Submission Decision</h1>
+    <p>Dear {{ authorName }},</p>
+    <p>Your submission has been reviewed:</p>
+    <ul>
+        <li><strong>Title:</strong> {{ submission.title }}</li>
+        <li><strong>Decision:</strong> {{ decision }}</li>
+    </ul>
+    {% if comments %}
+    <p><strong>Comments:</strong></p>
+    <p>{{ comments }}</p>
+    {% endif %}
+</body>
+</html>
+

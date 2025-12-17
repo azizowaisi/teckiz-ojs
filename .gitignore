@@ -1,0 +1,27 @@
+# Backend
+backend/.env
+backend/.env.local
+backend/.env.*.local
+backend/vendor/
+backend/var/
+backend/.phpunit.result.cache
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+*.log
+

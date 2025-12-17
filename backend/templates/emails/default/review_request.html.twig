@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Review Request</title>
+</head>
+<body>
+    <h1>Review Request</h1>
+    <p>Dear {{ reviewerName }},</p>
+    <p>You have been requested to review a submission:</p>
+    <ul>
+        <li><strong>Title:</strong> {{ submission.title }}</li>
+        <li><strong>Journal:</strong> {{ submission.journal.title }}</li>
+    </ul>
+    <p>Please access the review in your dashboard.</p>
+</body>
+</html>
+

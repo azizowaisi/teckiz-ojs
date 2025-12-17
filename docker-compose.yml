@@ -1,0 +1,95 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8
+    container_name: teckiz-ojs-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: teckiz_ojs
+      MYSQL_USER: teckiz_ojs
+      MYSQL_PASSWORD: teckiz_ojs
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - teckiz-ojs-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  s3:
+    image: localstack/localstack:latest
+    container_name: teckiz-ojs-s3
+    environment:
+      SERVICES: s3
+      DEBUG: 1
+      DATA_DIR: /tmp/localstack/data
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+    ports:
+      - "4566:4566"
+      - "4571:4571"
+    volumes:
+      - s3_data:/tmp/localstack
+    networks:
+      - teckiz-ojs-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4566/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: teckiz-ojs-backend
+    volumes:
+      - ./backend:/var/www/html
+      - backend_vendor:/var/www/html/vendor
+    ports:
+      - "8000:8000"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      s3:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: "mysql://teckiz_ojs:teckiz_ojs@mysql:3306/teckiz_ojs?serverVersion=8.0&charset=utf8mb4"
+      AWS_ENDPOINT_URL: "http://s3:4566"
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_BUCKET: teckiz-ojs-files
+    networks:
+      - teckiz-ojs-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: teckiz-ojs-frontend
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+    networks:
+      - teckiz-ojs-network
+
+volumes:
+  mysql_data:
+  s3_data:
+  backend_vendor:
+
+networks:
+  teckiz-ojs-network:
+    driver: bridge
+

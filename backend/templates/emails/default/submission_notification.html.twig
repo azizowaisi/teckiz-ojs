@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>New Submission</title>
+</head>
+<body>
+    <h1>New Submission Received</h1>
+    <p>Dear {{ recipientName }},</p>
+    <p>A new submission has been received:</p>
+    <ul>
+        <li><strong>Title:</strong> {{ submission.title }}</li>
+        <li><strong>Author:</strong> {{ submission.author.firstName }} {{ submission.author.lastName }}</li>
+        <li><strong>Journal:</strong> {{ submission.journal.title }}</li>
+    </ul>
+    <p>Please review the submission in your dashboard.</p>
+</body>
+</html>
+

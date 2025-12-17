@@ -1,0 +1,117 @@
+# yaml-language-server: $schema=../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
+
+# This file is the entry point to configure your own services.
+# Files in the packages/ subdirectory configure your dependencies.
+# See also https://symfony.com/doc/current/service_container/import.html
+
+# Put parameters here that don't need to change on each machine where the app is deployed
+# https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
+parameters:
+
+services:
+    # default configuration for services in *this* file
+    _defaults:
+        autowire: true      # Automatically injects dependencies in your services.
+        autoconfigure: true # Automatically registers your services as commands, event subscribers, etc.
+
+    # makes classes in src/ available to be used as services
+    # this creates a service per class whose id is the fully-qualified class name
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/DependencyInjection/'
+            - '../src/Entity/'
+            - '../src/Kernel.php'
+
+    # add more service definitions when explicit configuration is needed
+    # please note that last definitions always *replace* previous ones
+    App\Service\S3Service:
+        arguments:
+            $awsEndpoint: '%env(AWS_ENDPOINT_URL)%'
+            $awsAccessKeyId: '%env(AWS_ACCESS_KEY_ID)%'
+            $awsSecretAccessKey: '%env(AWS_SECRET_ACCESS_KEY)%'
+            $awsRegion: '%env(AWS_DEFAULT_REGION)%'
+            $awsBucket: '%env(AWS_BUCKET)%'
+
+    # DOI Services
+    App\Service\Doi\CrossRefService:
+        arguments:
+            $apiUrl: '%env(CROSSREF_API_URL)%'
+            $depositorName: '%env(CROSSREF_DEPOSITOR_NAME)%'
+            $depositorEmail: '%env(CROSSREF_DEPOSITOR_EMAIL)%'
+            $username: '%env(CROSSREF_USERNAME)%'
+            $password: '%env(CROSSREF_PASSWORD)%'
+            $logger: '@logger'
+
+    App\Service\Doi\DataCiteService:
+        arguments:
+            $apiUrl: '%env(DATACITE_API_URL)%'
+            $username: '%env(DATACITE_USERNAME)%'
+            $password: '%env(DATACITE_PASSWORD)%'
+            $prefix: '%env(DATACITE_PREFIX)%'
+            $logger: '@logger'
+
+    # ORCID Service
+    App\Service\Orcid\OrcidService:
+        arguments:
+            $clientId: '%env(ORCID_CLIENT_ID)%'
+            $clientSecret: '%env(ORCID_CLIENT_SECRET)%'
+            $redirectUri: '%env(ORCID_REDIRECT_URI)%'
+            $apiUrl: '%env(ORCID_API_URL)%'
+            $logger: '@logger'
+
+    # OAI Services
+    App\Service\Oai\OaiService:
+        arguments:
+            $journalRepository: '@App\Repository\JournalRepository'
+            $issueRepository: '@App\Repository\IssueRepository'
+            $articleRepository: '@App\Repository\ArticleRepository'
+            $formatterFactory: '@App\Service\Oai\OaiMetadataFormatterFactory'
+            $repositoryName: '%env(OAI_REPOSITORY_NAME)%'
+            $baseUrl: '%env(OAI_BASE_URL)%'
+            $adminEmail: '%env(OAI_ADMIN_EMAIL)%'
+            $repositoryId: '%env(OAI_REPOSITORY_ID)%'
+            $maxRecordsPerPage: 100
+
+    # DOAJ Service
+    App\Service\Doaj\DoajService:
+        arguments:
+            $apiUrl: '%env(DOAJ_API_URL)%'
+            $apiKey: '%env(DOAJ_API_KEY)%'
+            $logger: '@logger'
+
+    # Statistics Services
+    App\Service\Statistics\CounterService:
+        arguments:
+            $usageEventRepository: '@App\Repository\UsageEventRepository'
+            $logger: '@logger'
+
+    App\Service\Statistics\UsageTrackingService: ~
+
+    # Citation Service
+    App\Service\Citation\CitationService: ~
+
+    # Feed Service
+    App\Service\Feed\FeedService:
+        arguments:
+            $journalRepository: '@App\Repository\JournalRepository'
+            $issueRepository: '@App\Repository\IssueRepository'
+            $articleRepository: '@App\Repository\ArticleRepository'
+
+    # Payment Services
+    App\Service\Payment\PayPalService:
+        arguments:
+            $clientId: '%env(PAYPAL_CLIENT_ID)%'
+            $clientSecret: '%env(PAYPAL_CLIENT_SECRET)%'
+            $apiUrl: '%env(PAYPAL_API_URL)%'
+            $testMode: '%env(bool:PAYPAL_TEST_MODE)%'
+            $logger: '@logger'
+
+    # PubMed Service
+    App\Service\PubMed\PubMedService:
+        arguments:
+            $logger: '@logger'
+
+    # Metadata Services
+    App\Service\GoogleScholar\GoogleScholarService: ~
+    App\Service\DublinCore\DublinCoreService: ~
